@@ -8,6 +8,34 @@ Clique duas vezes em **`index.html`**. Prefira o **Google Chrome** ou o **Micros
 
 A pasta inteira pode ir para um pendrive ou para outro computador. Leve `index.html` junto com as pastas `css/`, `js/`, `img/` e `fontes/`.
 
+## Versão para o GitHub Pages (este repositório)
+
+Este é um *fork* do repositório `prescricao-facil`, preparado para ser publicado no **GitHub Pages**. O original continua ligado como `upstream`.
+
+- **Funciona sem internet:** depois da primeira visita, o `sw.js` guarda o programa no navegador e a página abre mesmo offline. Quando há internet, a versão nova é baixada por trás, e a página mostra o aviso **"Nova versão disponível — Atualizar agora"**.
+- **Instala como aplicativo:** no Chrome/Edge, use o ícone de instalar na barra de endereço (o `manifest.webmanifest` define nome, ícones e cor).
+- **Os dados nunca vão para o GitHub:** o site entrega só o programa. Pacientes, receitas e o resto ficam no navegador de quem usa e nas pastas que essa pessoa escolher. A página não pode fazer nenhuma conexão (`connect-src 'none'`).
+- **Endereço compartilhado:** tudo o que for publicado em `eliomoratori.github.io` divide o mesmo armazenamento do navegador. Não publique nesse endereço outros sites com scripts de terceiros.
+- **Dados de um e de outro:** os dados usados pelo endereço do Pages ficam separados dos usados abrindo o `index.html` do disco. Para levar de um para o outro, use a pasta de dados, o backup ou a cópia manual.
+
+### Como publicar
+
+1. No GitHub: *Settings → Pages → Build and deployment → Source: Deploy from a branch*, branch **`main`**, pasta **`/ (root)`**.
+2. O endereço fica `https://eliomoratori.github.io/prescricao-facil-pages/`.
+3. No plano gratuito do GitHub, o Pages só funciona com o repositório **público**. Isso expõe só o código.
+
+### Ao publicar uma mudança
+
+Se mudar qualquer arquivo do programa, troque também `VERSAO` em `sw.js` (por exemplo `prescricao-facil-v2`). Isso garante que todos recebam a versão nova inteira. Se criar um arquivo novo, inclua-o na lista `ARQUIVOS` do `sw.js`.
+
+### Trazer as novidades do original
+
+```bash
+git pull upstream main
+```
+
+O envio para o `upstream` está bloqueado de propósito: este fork nunca altera o repositório original.
+
 ## Onde ficam os dados (salvos sozinhos)
 
 Cada tipo de dado tem a sua própria persistência:
