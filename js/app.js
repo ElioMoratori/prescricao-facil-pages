@@ -35,11 +35,16 @@ function renderEstado(e) {
   const el = $('#estado');
   el.className = 'estado ' + e;
   $('.txt', el).textContent = {
-    ok: Dados.arquivoOk ? 'Salvo no navegador e no arquivo' : 'Salvo no navegador',
+    ok: Dados.pastaOk ? 'Salvo · backup automático ligado' : Dados.arquivoOk ? 'Salvo no navegador e no arquivo' : 'Salvo no navegador',
     pendente: 'Salvando…', erro: 'Erro ao salvar!',
-    reconectar: 'Clique para religar o arquivo',
+    reconectar: Dados.pastaNome ? 'Clique para liberar o backup' : 'Clique para religar o arquivo',
   }[e] || e;
-  el.title = Dados.arquivoNome ? `Arquivo de dados: ${Dados.arquivoNome}` : 'Os dados ficam neste navegador. Em Ajustes você pode ligar um arquivo .json.';
+  el.title = [Dados.arquivoNome && `Arquivo de dados: ${Dados.arquivoNome}`, Dados.pastaNome && `Pasta de backup: ${Dados.pastaNome}${Dados.ultimoBackup ? ' — último backup ' + fmtDataHora(Dados.ultimoBackup) : ''}`]
+    .filter(Boolean).join('\n') || 'Os dados ficam neste navegador. Em Ajustes você pode ligar o backup automático.';
+}
+function avisoPuxado() {
+  const p = Dados.puxado;
+  if (p && p.registros) aviso(`Último backup (${p.arquivo}) lido: ${p.registros} registro(s) atualizado(s).`, 'ok');
 }
 function renderTopo() {
   const c = cfg();
@@ -76,7 +81,7 @@ function ligarEventosFixos() {
   });
   $('#estado').addEventListener('click', async () => {
     if (Dados.estado !== 'reconectar') return;
-    try { await Dados.reconectar(); } catch (e) { aviso('Não foi possível abrir o arquivo: ' + e.message, 'erro'); }
+    try { await Dados.reconectar(); avisoPuxado(); } catch (e) { aviso('Não foi possível abrir o arquivo: ' + e.message, 'erro'); }
   });
   ligarDlgPaciente(); ligarDlgImprimir();
 }
@@ -140,7 +145,7 @@ function renderBoasVindas(m) {
     <h1>Prescrição Fácil</h1><p><b>${esc(c.unidade.nome)}</b></p>
     <p>Escolha um paciente na lista ao lado ou cadastre um novo.<br>
     Tudo o que você escreve é salvo sozinho: receitas em andamento, histórico e modelos.</p>
-    ${Dados.temArquivoAPI && !Dados.arquivoNome ? '<p class="dica">Dica: em <b>Ajustes → Arquivo de dados</b> você liga um arquivo .json que é regravado a cada alteração — uma cópia fora do navegador, que pode ficar num pendrive ou pasta de backup.</p>' : ''}
+    ${Dados.temPastaAPI && !Dados.pastaNome ? '<p class="dica">Dica: em <b>Ajustes → Backup automático</b> você escolhe uma pasta que recebe uma cópia por dia, sozinha — e o último backup é lido de volta ao abrir a página.</p>' : ''}
     ${!c.prof.nome ? '<p><b>Primeiro uso?</b> Preencha os dados da unidade e do profissional em <b>Ajustes</b> — eles saem no cabeçalho e na assinatura das receitas.</p>' : ''}
     <div class="atalhos"><button class="btn primario" id="bv-novo">+ Novo paciente</button>
     ${!c.prof.nome ? '<button class="btn" id="bv-ajustes">Abrir Ajustes</button>' : ''}</div></div>`;
@@ -586,6 +591,17 @@ function renderAjustes(m) {
         ${Dados.arquivoNome && !Dados.arquivoOk ? '<button class="btn" id="aj-arq-religar">Religar</button>' : ''}
         ${Dados.arquivoNome ? '<button class="btn perigo" id="aj-arq-tirar">Desligar arquivo</button>' : ''}</div>
       <p class="dica">“Abrir arquivo existente” junta o conteúdo do arquivo com o deste navegador (o registro mais recente vence) e continua gravando nele. Por segurança, o navegador pede autorização de novo cada vez que a página é aberta: é só clicar no aviso do topo.</p>` : ''}</div>
+    <div class="cartao"><h3>Backup automático</h3>
+      ${Dados.temPastaAPI ? `<p class="dica">Escolha uma pasta (por exemplo, crie a pasta <b>backup</b> dentro da pasta do Prescrição Fácil ou num pendrive). Ela recebe uma cópia por dia, <code>prescricao-facil-AAAA-MM-DD.json</code>, atualizada a cada 10 minutos se algo mudou. As cópias com mais de ${30} dias são apagadas sozinhas.
+        Ao abrir a página e liberar a pasta, o <b>último backup é lido sozinho</b> e juntado com os dados do navegador: o registro mais novo vence e nada é apagado.</p>
+      <p>${Dados.pastaNome ? `Pasta: <b>${esc(Dados.pastaNome)}</b> — ${Dados.pastaOk ? '<span class="chip comum">ligado</span>' : '<span class="chip especial">pausado: clique em Liberar</span>'}${Dados.ultimoBackup ? ` · último backup: ${esc(fmtDataHora(Dados.ultimoBackup))}` : ''}` : 'Nenhuma pasta escolhida.'}
+        ${Dados.puxado ? `<br><span class="dica">Ao abrir: lido <code>${esc(Dados.puxado.arquivo)}</code> (${Dados.puxado.registros} registro(s) atualizado(s)).</span>` : ''}
+        ${Dados.erroBackup ? `<br><span class="alergia">Último erro: ${esc(Dados.erroBackup)}</span>` : ''}</p>
+      <div class="barra"><button class="btn primario" id="aj-bk-pasta">${Dados.pastaNome ? 'Trocar pasta…' : 'Escolher pasta de backup…'}</button>
+        ${Dados.pastaNome && !Dados.pastaOk ? '<button class="btn" id="aj-bk-liberar">Liberar</button>' : ''}
+        ${Dados.pastaOk ? '<button class="btn" id="aj-bk-agora">Fazer backup agora</button>' : ''}
+        ${Dados.pastaNome ? '<button class="btn perigo" id="aj-bk-tirar">Desligar</button>' : ''}</div>`
+      : '<p class="dica"><b>Este navegador não permite gravar numa pasta.</b> Use o Google Chrome ou o Microsoft Edge para o backup automático, ou baixe cópias abaixo.</p>'}</div>
     <div class="cartao"><h3>Cópia de segurança</h3>
       <div class="barra"><button class="btn" id="aj-exportar">Baixar cópia (.json)</button>
       <label class="btn">Importar cópia…<input type="file" id="aj-importar" accept=".json,application/json" hidden></label></div></div></div>`;
@@ -612,6 +628,10 @@ function renderAjustes(m) {
   });
   arq('#aj-arq-novo', Dados.criarArquivo); arq('#aj-arq-abrir', Dados.abrirArquivo);
   arq('#aj-arq-religar', Dados.reconectar); arq('#aj-arq-tirar', Dados.desvincular);
+  arq('#aj-bk-pasta', async () => { await Dados.escolherPasta(); avisoPuxado(); aviso('Backup automático ligado.', 'ok'); });
+  arq('#aj-bk-liberar', async () => { await Dados.reconectar(); avisoPuxado(); });
+  arq('#aj-bk-agora', async () => { await Dados.backupAgora(); aviso('Backup feito.', 'ok'); });
+  arq('#aj-bk-tirar', Dados.desligarPasta);
   $('#aj-exportar').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([Dados.exportar()], { type: 'application/json' }));
