@@ -127,15 +127,15 @@ const Impressao = (() => {
     const obsEm = com.length ? 'comum' : atb.length ? 'antimicrobiano' : '';
     fatiar(esp, maxE).forEach(f => {
       const rr = { ...r, itens: f };
-      // Via do paciente à esquerda, via da farmácia à direita.
-      out.push(painelEspecial(cfg, p, rr, '2ª via — Paciente'), painelEspecial(cfg, p, rr, '1ª via — Farmácia'));
+      // 1ª via (farmácia) à esquerda, 2ª via (paciente) à direita.
+      out.push(painelEspecial(cfg, p, rr, '1ª via — Farmácia'), painelEspecial(cfg, p, rr, '2ª via — Paciente'));
     });
     const fa = fatiar(atb, maxC);
     fa.forEach((f, i) => {
       const rr = { ...r, itens: f, obs: obsEm === 'antimicrobiano' && i === fa.length - 1 ? r.obs : '' };
       const pag = fa.length > 1 ? `${i + 1} de ${fa.length}` : '';
-      // Via do paciente à esquerda, retenção da farmácia à direita.
-      out.push(painelAntimicrobiano(cfg, p, rr, '2ª via — Paciente', pag), painelAntimicrobiano(cfg, p, rr, '1ª via — Retenção da farmácia', pag));
+      // 1ª via (retenção da farmácia) à esquerda, 2ª via (paciente) à direita.
+      out.push(painelAntimicrobiano(cfg, p, rr, '1ª via — Retenção da farmácia', pag), painelAntimicrobiano(cfg, p, rr, '2ª via — Paciente', pag));
     });
     const fc = fatiar(com, maxC);
     const vias = Number(imp.viasComum) === 1 ? [''] : ['Via do paciente', 'Via da unidade'];
