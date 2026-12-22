@@ -79,7 +79,7 @@ Por segurança, o navegador pede autorização às pastas a cada abertura. É um
 | A5 retrato | uma via por folha |
 | A4 retrato | uma via por folha; padrão dos documentos |
 
-A fonte, o tamanho e a margem ficam em *Ajustes* e também na janela de impressão. A última escolha vira o padrão. Na janela de impressão do navegador, deixe **Margens: Padrão** e **Escala: 100%**.
+A fonte, o tamanho e a margem ficam em *Ajustes* e também na janela de impressão. A última escolha vira o padrão. O **tamanho** muda só os itens prescritos, as orientações e o texto dos documentos. Cabeçalho, dados do paciente, assinatura e quadros têm tamanho fixo. Na janela de impressão do navegador, deixe **Margens: Padrão** e **Escala: 100%**.
 
 ## Logo do SUS
 

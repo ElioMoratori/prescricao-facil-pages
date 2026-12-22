@@ -2,7 +2,7 @@
    MEDIAPRINTS — cada folha é desenhada no tamanho exato do papel.
    Tudo fica dentro de <div class="mp ...">, montado na própria página
    (sem iframe, para funcionar abrindo o index.html direto).
-   Variáveis no .mp: --fonte, --fs (pt), --m (mm). O @page de cada
+   Variáveis no .mp: --fonte, --fs (pt, só itens/orientações/texto), --m (mm). O @page de cada
    impressão é escrito em <style id="estilo-pagina">.
 
    Receitas (.mp-rx) — @page sem margem; o respiro fica no painel:
@@ -17,7 +17,9 @@
 ══════════════════════════════════════════════════════════════ */
 .mp { --tinta: #111c26; --tinta-2: #3d4c5a; --tinta-3: #6c7a87; --fio: #b9c4ce; --fio-claro: #dde3e9;
   --sus: #005cab; --verm: #a3211b; --roxo: #553592;
-  font-family: var(--fonte, 'Ubuntu Sans', sans-serif); font-size: var(--fs, 10.5pt); line-height: 1.38; color: var(--tinta); text-align: left;
+  /* Tamanho FIXO para cabeçalho, paciente, assinatura e quadros. Só o conteúdo
+     prescrito (itens, orientações e texto dos documentos) usa --fs. */
+  font-family: var(--fonte, 'Ubuntu Sans', sans-serif); font-size: 10.5pt; line-height: 1.38; color: var(--tinta); text-align: left;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums; }
 .mp * { box-sizing: border-box; margin: 0; padding: 0; }
 .mp b, .mp strong { font-weight: 700; }
@@ -72,14 +74,14 @@
 .mp .rx .sigla { font-family: 'Liberation Serif', 'Times New Roman', serif; font-style: italic; font-weight: 700; font-size: 1.5em; color: var(--sus); line-height: 1; margin-bottom: 1mm; }
 .mp .uso { font-size: .68em; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); margin: 1.8mm 0 .6mm; border-bottom: .5pt solid var(--fio-claro); padding-bottom: .3mm; }
 .mp .uso:first-of-type { margin-top: 0; }
-.mp .it { margin-bottom: 2mm; break-inside: avoid; }
+.mp .it { margin-bottom: 2mm; break-inside: avoid; font-size: var(--fs, 10.5pt); }
 .mp .it .l1 { display: flex; align-items: baseline; gap: 1.4mm; }
 .mp .it .n { font-weight: 700; min-width: 4.5mm; }
 .mp .it .nm { font-weight: 700; }
 .mp .it .lead { flex: 1; border-bottom: .8pt dotted var(--tinta-3); transform: translateY(-.8mm); min-width: 4mm; }
 .mp .it .q { white-space: nowrap; font-weight: 600; }
 .mp .it .ps { padding-left: 5.9mm; }
-.mp .obs { margin-top: 2mm; padding: 1.4mm 2.2mm; border-left: 1.6pt solid var(--fio); font-size: .88em; white-space: pre-line; color: var(--tinta-2); }
+.mp .obs { margin-top: 2mm; padding: 1.4mm 2.2mm; border-left: 1.6pt solid var(--fio); font-size: calc(var(--fs, 10.5pt) * .92); white-space: pre-line; color: var(--tinta-2); }
 
 /* Assinatura e rodapé */
 .mp .ass { margin-top: 2mm; display: flex; align-items: flex-end; gap: 4mm; break-inside: avoid; }
@@ -122,8 +124,8 @@
 .mp .titulo-doc { text-align: center; font-size: 1.3em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 7mm 0 5mm; }
 .mp .titulo-doc::after { content: ''; display: block; width: 16mm; height: 1.4pt; background: var(--sus); margin: 2mm auto 0; }
 .mp.mp-doc .pac { margin-bottom: 5mm; }
-.mp .texto { white-space: pre-line; text-align: justify; line-height: 1.65; font-size: 1.04em; }
-.mp .exames { columns: 2; column-gap: 8mm; list-style: none; margin: 1mm 0 4mm; }
+.mp .texto { white-space: pre-line; text-align: justify; line-height: 1.65; font-size: var(--fs, 10.5pt); }
+.mp .exames { columns: 2; column-gap: 8mm; list-style: none; margin: 1mm 0 4mm; font-size: var(--fs, 10.5pt); }
 .mp .exames li { break-inside: avoid; padding: .7mm 0 .7mm 6mm; position: relative; border-bottom: .4pt solid var(--fio-claro); }
 .mp .exames li::before { content: ''; position: absolute; left: 0; top: 1.5mm; width: 3mm; height: 3mm; border: .7pt solid var(--tinta-2); border-radius: .5mm; }
 .mp .cid { margin-top: 3mm; font-weight: 700; }
