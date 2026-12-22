@@ -139,7 +139,8 @@ const Impressao = (() => {
       out.push(painelAntimicrobiano(cfg, p, rr, '1ª via — Retenção da farmácia', pag), painelAntimicrobiano(cfg, p, rr, '2ª via — Paciente', pag));
     });
     const fc = fatiar(com, maxC);
-    const vias = Number(imp.viasComum) === 1 ? [''] : ['Via do paciente', 'Via da unidade'];
+    // 1ª via (farmácia ou unidade, para retenção) à esquerda, 2ª via (paciente) à direita.
+    const vias = Number(imp.viasComum) === 1 ? [''] : ['1ª via — Farmácia / unidade (retenção)', '2ª via — Paciente'];
     fc.forEach((f, i) => {
       const rr = { ...r, itens: f, obs: obsEm === 'comum' && i === fc.length - 1 ? r.obs : '' };
       const pag = fc.length > 1 ? `Folha ${i + 1} de ${fc.length}` : '';

@@ -47,7 +47,7 @@ Por segurança, o navegador pede autorização às pastas a cada abertura. É um
 
 | Formato | Uso |
 |---|---|
-| A4 paisagem, 2 vias lado a lado | padrão da receita, com linha de corte. Controle especial e antimicrobiano: **1ª via (farmácia) à esquerda** e 2ª via (paciente) à direita. Receita comum: via do paciente à esquerda e via da unidade à direita |
+| A4 paisagem, 2 vias lado a lado | padrão da receita, com linha de corte. Em todas as receitas de 2 vias, **1ª via à esquerda** (farmácia; na receita comum, farmácia ou unidade, para retenção) e **2ª via (paciente) à direita** |
 | A5 retrato | uma via por folha |
 | A4 retrato | uma via por folha; padrão dos documentos |
 

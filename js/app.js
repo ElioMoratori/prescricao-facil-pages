@@ -565,7 +565,7 @@ function renderAjustes(m) {
       <label>Fonte<select data-cfg="imp.fonte">${FONTES.map(f => `<option ${f.id === im.fonte ? 'selected' : ''}>${esc(f.id)}</option>`).join('')}</select></label>
       <label>Tamanho do texto (pt)<input type="number" data-cfg="imp.tamanho" min="7" max="16" step="0.5" value="${im.tamanho}"></label>
       <label>Margem (mm)<input type="number" data-cfg="imp.margem" min="4" max="25" value="${im.margem}"></label>
-      <label>Receita comum<select data-cfg="imp.viasComum"><option value="2" ${im.viasComum == 2 ? 'selected' : ''}>2 vias (paciente + unidade)</option><option value="1" ${im.viasComum == 1 ? 'selected' : ''}>1 via</option></select></label>
+      <label>Receita comum<select data-cfg="imp.viasComum"><option value="2" ${im.viasComum == 2 ? 'selected' : ''}>2 vias (1ª retenção + 2ª paciente)</option><option value="1" ${im.viasComum == 1 ? 'selected' : ''}>1 via</option></select></label>
       <label>Formato da receita<select data-cfg="imp.formatoRx">${fmtOpts(im.formatoRx)}</select></label>
       <label>Formato dos documentos<select data-cfg="imp.formatoDoc"><option value="a4" ${im.formatoDoc === 'a4' ? 'selected' : ''}>A4 retrato</option><option value="a5" ${im.formatoDoc === 'a5' ? 'selected' : ''}>A5 retrato</option></select></label>
       <fieldset class="col4 imp-fs" style="grid-template-columns:repeat(3,1fr)"><legend>Máximo de itens por receita</legend>
