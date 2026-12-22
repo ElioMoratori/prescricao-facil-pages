@@ -9,7 +9,7 @@
    • Ao mudar VERSAO, a página avisa "Nova versão disponível".
    Os dados dos pacientes NÃO passam por aqui: ficam no navegador.
 ════════════════════════════════════════════════════════════ */
-const VERSAO = 'prescricao-facil-v4';
+const VERSAO = 'prescricao-facil-v5';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css', 'css/fontes.css', 'css/impressao.css',
