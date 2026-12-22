@@ -124,13 +124,14 @@ const Impressao = (() => {
     const atb = r.itens.filter(i => i.tipo === 'antimicrobiano');
     const com = r.itens.filter(i => !i.tipo || i.tipo === 'comum');
     const maxC = Math.max(1, Number(imp.maxComum) || 6), maxE = Math.max(1, Number(imp.maxEspecial) || 3);
+    const maxA = Math.max(1, Number(imp.maxAntimicrobiano) || maxC);
     const obsEm = com.length ? 'comum' : atb.length ? 'antimicrobiano' : '';
     fatiar(esp, maxE).forEach(f => {
       const rr = { ...r, itens: f };
       // 1ª via (farmácia) à esquerda, 2ª via (paciente) à direita.
       out.push(painelEspecial(cfg, p, rr, '1ª via — Farmácia'), painelEspecial(cfg, p, rr, '2ª via — Paciente'));
     });
-    const fa = fatiar(atb, maxC);
+    const fa = fatiar(atb, maxA);
     fa.forEach((f, i) => {
       const rr = { ...r, itens: f, obs: obsEm === 'antimicrobiano' && i === fa.length - 1 ? r.obs : '' };
       const pag = fa.length > 1 ? `${i + 1} de ${fa.length}` : '';

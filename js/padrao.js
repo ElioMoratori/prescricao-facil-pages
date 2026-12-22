@@ -37,7 +37,7 @@ const CONFIG_PADRAO = {
   imp: {
     fonte: 'Ubuntu Sans', tamanho: 10.5, margem: 10,
     formatoRx: 'a4p', formatoDoc: 'a4',
-    viasComum: 2, maxComum: 6, maxEspecial: 3,
+    viasComum: 2, maxComum: 6, maxAntimicrobiano: 6, maxEspecial: 3,
     logo: true, logoImg: '', rodape: true,
   },
 };
