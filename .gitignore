@@ -1,0 +1,2 @@
+# Arquivos de dados e cópias de segurança (dados de pacientes) nunca vão para o git
+*.json

@@ -1,0 +1,148 @@
+/* ══════════════════════════════════════════════════════════════
+   MEDIAPRINTS — cada folha é desenhada no tamanho exato do papel.
+   Tudo fica dentro de <div class="mp ...">, montado na própria página
+   (sem iframe, para funcionar abrindo o index.html direto).
+   Variáveis no .mp: --fonte, --fs (pt), --m (mm). O @page de cada
+   impressão é escrito em <style id="estilo-pagina">.
+
+   Receitas (.mp-rx) — @page sem margem; o respiro fica no painel:
+     f-a4p  A4 paisagem, 2 painéis A5 lado a lado (linha de corte)
+     f-a5   A5 retrato, 1 painel por folha
+     f-a4   A4 retrato, 1 painel por folha
+   Painéis: .p-comum · .p-especial (Port. SVS/MS 344/98) · .p-antimicrobiano (RDC 471/2021)
+   Documentos (.mp-doc) — @page com margem; o texto corre em várias páginas se preciso.
+
+   Tudo funciona em impressora preto e branco: o tipo de receita está
+   escrito por extenso e marcado por bordas; a cor só reforça.
+══════════════════════════════════════════════════════════════ */
+.mp { --tinta: #111c26; --tinta-2: #3d4c5a; --tinta-3: #6c7a87; --fio: #b9c4ce; --fio-claro: #dde3e9;
+  --sus: #005cab; --verm: #a3211b; --roxo: #553592;
+  font-family: var(--fonte, 'Ubuntu Sans', sans-serif); font-size: var(--fs, 10.5pt); line-height: 1.38; color: var(--tinta); text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums; }
+.mp * { box-sizing: border-box; margin: 0; padding: 0; }
+.mp b, .mp strong { font-weight: 700; }
+
+/* ── Folhas ── */
+.mp .folha { background: #fff; position: relative; overflow: hidden; }
+.mp.f-a4p .folha { width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; }
+.mp.f-a5 .folha { width: 148mm; height: 210mm; }
+.mp.f-a4 .folha { width: 210mm; height: 297mm; }
+.mp.f-a4p .folha::after { content: ''; position: absolute; left: 50%; top: 4mm; bottom: 4mm; border-left: .6pt dashed #9aa6b1; }
+.mp.f-a4p .folha::before { content: '✂'; position: absolute; left: 50%; top: 0; transform: translate(-50%, -1mm) rotate(90deg); font-size: 9pt; color: #9aa6b1; }
+@media screen {
+  .mp .folha { margin: 0 auto 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+  .mp.mp-doc .folha { padding: var(--m); }
+}
+@media print {
+  .mp .folha { break-after: page; }
+  .mp .folha:last-child { break-after: auto; }
+}
+
+/* ── Painel de receita ── */
+.mp .painel { height: 100%; padding: var(--m) calc(var(--m) + 1mm); display: flex; flex-direction: column; min-height: 0; position: relative; }
+.mp .painel.branco { visibility: hidden; }
+
+/* Cabeçalho institucional */
+.mp .cab { display: flex; align-items: center; gap: 3mm; padding-bottom: 2mm; border-bottom: 1.4pt solid var(--sus); }
+.mp .cab img { height: 11mm; max-width: 24mm; object-fit: contain; flex: none; }
+.mp .cab .txt { flex: 1; min-width: 0; line-height: 1.25; }
+.mp .cab .un { font-weight: 700; font-size: 1.05em; }
+.mp .cab .inf { font-size: .72em; color: var(--tinta-2); }
+.mp .cab .tag { text-align: right; font-size: .68em; color: var(--tinta-2); line-height: 1.25; flex: none; max-width: 40%; }
+.mp .cab .tag b { display: block; font-size: 1.12em; color: var(--tinta); text-transform: uppercase; letter-spacing: .04em; }
+.mp.f-a4 .cab img { height: 15mm; }
+
+.mp .titulo-rx { text-align: center; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .98em; margin: 2.2mm 0 1.6mm; }
+.mp .via-rot { position: absolute; top: calc(var(--m) * .35); right: calc(var(--m) + 1mm); font-size: .6em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); }
+
+/* Caixas rotuladas (emitente, paciente, comprador, fornecedor) */
+.mp .caixa { border: .7pt solid var(--fio); border-radius: 1.2mm; padding: 1.4mm 2.4mm 1.6mm; margin-top: 2mm; break-inside: avoid; }
+.mp .caixa .rot { font-size: .58em; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-3); margin-bottom: .3mm; }
+.mp .caixa .nome { font-weight: 700; font-size: 1.04em; }
+.mp .caixa .det { font-size: .78em; color: var(--tinta-2); }
+.mp .pac { border-left: 2.6pt solid var(--sus); }
+.mp .linhas .l { border-bottom: .5pt solid var(--fio); height: 5.6mm; font-size: .74em; color: var(--tinta-2); display: flex; align-items: flex-end; gap: 2mm; padding-bottom: .4mm; }
+.mp .linhas .l span { flex: 1; }
+.mp .linhas .l span.c { flex: none; width: 30%; }
+.mp .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: 2mm; }
+.mp .duo .caixa { margin-top: 0; }
+
+/* Prescrição */
+.mp .rx { flex: 1; min-height: 0; overflow: hidden; padding-top: 2.4mm; }
+.mp .rx .sigla { font-family: 'Liberation Serif', 'Times New Roman', serif; font-style: italic; font-weight: 700; font-size: 1.5em; color: var(--sus); line-height: 1; margin-bottom: 1mm; }
+.mp .uso { font-size: .68em; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); margin: 1.8mm 0 .6mm; border-bottom: .5pt solid var(--fio-claro); padding-bottom: .3mm; }
+.mp .uso:first-of-type { margin-top: 0; }
+.mp .it { margin-bottom: 2mm; break-inside: avoid; }
+.mp .it .l1 { display: flex; align-items: baseline; gap: 1.4mm; }
+.mp .it .n { font-weight: 700; min-width: 4.5mm; }
+.mp .it .nm { font-weight: 700; }
+.mp .it .lead { flex: 1; border-bottom: .8pt dotted var(--tinta-3); transform: translateY(-.8mm); min-width: 4mm; }
+.mp .it .q { white-space: nowrap; font-weight: 600; }
+.mp .it .ps { padding-left: 5.9mm; }
+.mp .obs { margin-top: 2mm; padding: 1.4mm 2.2mm; border-left: 1.6pt solid var(--fio); font-size: .88em; white-space: pre-line; color: var(--tinta-2); }
+
+/* Assinatura e rodapé */
+.mp .ass { margin-top: 2mm; display: flex; align-items: flex-end; gap: 4mm; break-inside: avoid; }
+.mp .ass .data { font-size: .82em; color: var(--tinta-2); flex: 1; }
+.mp .ass .linha { width: 58%; text-align: center; font-size: .82em; line-height: 1.25; }
+.mp .ass .linha::before { content: ''; display: block; height: 9mm; border-bottom: .8pt solid var(--tinta); margin-bottom: .8mm; }
+.mp .ass .linha b { font-size: 1.04em; }
+.mp .rod { margin-top: 1.6mm; font-size: .56em; color: var(--tinta-3); text-align: center; line-height: 1.3; }
+
+/* Controle especial: borda dupla + tarja (reconhecível em P&B) */
+.mp .p-especial .moldura { position: absolute; inset: calc(var(--m) * .55); border: 2.4pt double var(--verm); border-radius: 1.6mm; pointer-events: none; }
+.mp .p-especial .titulo-rx { color: var(--verm); }
+.mp .p-especial .titulo-rx small { display: block; font-size: .64em; font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--tinta-2); }
+.mp .p-especial .emit { display: grid; grid-template-columns: 1fr auto; gap: 2mm; }
+.mp .p-especial .emit .caixa { margin-top: 0; }
+.mp .p-especial .via-box { border: 1.2pt solid var(--verm); color: var(--verm); font-weight: 800; text-align: center; padding: 1.4mm 2mm; font-size: .72em;
+  text-transform: uppercase; letter-spacing: .06em; display: grid; place-items: center; border-radius: 1mm; line-height: 1.2; }
+.mp .p-especial .cab { border-bottom-color: var(--verm); }
+.mp .p-especial .pac { border-left-color: var(--verm); }
+.mp .p-especial .rx .sigla { color: var(--verm); }
+
+/* Antimicrobiano */
+.mp .p-antimicrobiano .titulo-rx { color: var(--roxo); }
+.mp .p-antimicrobiano .pac { border-left-color: var(--roxo); }
+.mp .p-antimicrobiano .rx .sigla { color: var(--roxo); }
+.mp .p-antimicrobiano .validade { font-size: .7em; font-weight: 700; text-align: center; color: var(--roxo); border: .7pt solid var(--roxo); border-radius: 1mm; padding: .6mm; margin-top: 1.6mm; }
+
+/* A4 de 1 via: mais respiro */
+.mp.f-a4 .painel { padding: calc(var(--m) + 4mm) calc(var(--m) + 6mm); }
+.mp.f-a4 .it { margin-bottom: 3mm; }
+
+/* ── Documentos ── */
+.mp.mp-doc .folha { width: auto; height: auto; overflow: visible; display: flex; flex-direction: column; }
+.mp.mp-doc.f-a4 .folha { min-height: calc(297mm - 2 * var(--m) - 1mm); }
+.mp.mp-doc.f-a5 .folha { min-height: calc(210mm - 2 * var(--m) - 1mm); }
+@media screen {
+  .mp.mp-doc.f-a4 .folha { width: 210mm; min-height: 297mm; }
+  .mp.mp-doc.f-a5 .folha { width: 148mm; min-height: 210mm; }
+}
+.mp .titulo-doc { text-align: center; font-size: 1.3em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 7mm 0 5mm; }
+.mp .titulo-doc::after { content: ''; display: block; width: 16mm; height: 1.4pt; background: var(--sus); margin: 2mm auto 0; }
+.mp.mp-doc .pac { margin-bottom: 5mm; }
+.mp .texto { white-space: pre-line; text-align: justify; line-height: 1.65; font-size: 1.04em; }
+.mp .exames { columns: 2; column-gap: 8mm; list-style: none; margin: 1mm 0 4mm; }
+.mp .exames li { break-inside: avoid; padding: .7mm 0 .7mm 6mm; position: relative; border-bottom: .4pt solid var(--fio-claro); }
+.mp .exames li::before { content: ''; position: absolute; left: 0; top: 1.5mm; width: 3mm; height: 3mm; border: .7pt solid var(--tinta-2); border-radius: .5mm; }
+.mp .cid { margin-top: 3mm; font-weight: 700; }
+.mp .cid-aut { font-size: .74em; color: var(--tinta-2); margin-top: 1mm; }
+.mp .local { text-align: right; margin-top: 8mm; }
+.mp .fim { margin-top: auto; padding-top: 6mm; }
+.mp.mp-doc .ass { justify-content: center; }
+.mp.mp-doc .ass .linha { width: 75mm; }
+.mp .contra { margin-top: 7mm; border-top: .8pt dashed var(--tinta-3); padding-top: 4mm; break-inside: avoid; }
+.mp .contra .t { font-weight: 700; text-transform: uppercase; font-size: .8em; letter-spacing: .08em; margin-bottom: 1mm; }
+.mp .contra .l { border-bottom: .5pt solid var(--fio); height: 7mm; }
+.mp .contra .r { display: flex; justify-content: space-between; font-size: .8em; margin-top: 3mm; color: var(--tinta-2); }
+.mp.mp-doc.f-a5 .titulo-doc { margin: 4mm 0 3mm; font-size: 1.15em; }
+.mp.mp-doc.f-a5 .exames { columns: 1; }
+
+/* ── Na hora de imprimir, só a área de impressão aparece ── */
+#area-impressao { display: none; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; display: block !important; }
+  body > *:not(#area-impressao) { display: none !important; }
+  #area-impressao { display: block; }
+}
