@@ -35,11 +35,11 @@ function renderEstado(e) {
   const el = $('#estado');
   el.className = 'estado ' + e;
   $('.txt', el).textContent = {
-    ok: Dados.pastaOk ? 'Salvo · backup automático ligado' : Dados.arquivoOk ? 'Salvo no navegador e no arquivo' : 'Salvo no navegador',
+    ok: [Dados.dadosOk && 'pasta de dados', Dados.pastaOk && 'backup'].filter(Boolean).length ? 'Salvo · ' + [Dados.dadosOk && 'pasta de dados', Dados.pastaOk && 'backup'].filter(Boolean).join(' e ') : 'Salvo no navegador',
     pendente: 'Salvando…', erro: 'Erro ao salvar!',
-    reconectar: Dados.pastaNome ? 'Clique para liberar o backup' : 'Clique para religar o arquivo',
+    reconectar: 'Clique para liberar as pastas',
   }[e] || e;
-  el.title = [Dados.arquivoNome && `Arquivo de dados: ${Dados.arquivoNome}`, Dados.pastaNome && `Pasta de backup: ${Dados.pastaNome}${Dados.ultimoBackup ? ' — último backup ' + fmtDataHora(Dados.ultimoBackup) : ''}`]
+  el.title = [Dados.pastaDadosNome && `Pasta de dados: ${Dados.pastaDadosNome}`, Dados.pastaNome && `Pasta de backup: ${Dados.pastaNome}${Dados.ultimoBackup ? ' — último backup ' + fmtDataHora(Dados.ultimoBackup) : ''}`]
     .filter(Boolean).join('\n') || 'Os dados ficam neste navegador. Em Ajustes você pode ligar o backup automático.';
 }
 function avisoPuxado() {
@@ -81,7 +81,7 @@ function ligarEventosFixos() {
   });
   $('#estado').addEventListener('click', async () => {
     if (Dados.estado !== 'reconectar') return;
-    try { await Dados.reconectar(); avisoPuxado(); } catch (e) { aviso('Não foi possível abrir o arquivo: ' + e.message, 'erro'); }
+    try { await Dados.reconectar(); avisoPuxado(); } catch (e) { aviso('Não foi possível abrir a pasta: ' + e.message, 'erro'); }
   });
   ligarDlgPaciente(); ligarDlgImprimir();
 }
@@ -581,18 +581,23 @@ function renderAjustes(m) {
     </div>
     <p class="dica">O limite de itens por receita de controle especial varia conforme a lista do medicamento e a orientação da vigilância sanitária local — ajuste aqui se precisar.</p>
     <div class="barra"><button class="btn" id="aj-teste">Imprimir página de teste…</button></div></div>
-    <div class="cartao"><h3>Arquivo de dados</h3>
-      <p class="dica">Tudo já fica salvo neste navegador, sozinho. Para ter também uma cópia em arquivo, regravada a cada alteração, ligue um arquivo <code>.json</code>.
-      ${Dados.temArquivoAPI ? '' : '<br><b>Este navegador não permite gravar arquivos direto.</b> Use o Google Chrome ou o Microsoft Edge para isso, ou baixe cópias de segurança abaixo.'}</p>
-      ${Dados.temArquivoAPI ? `<p>${Dados.arquivoNome ? `Arquivo ligado: <b>${esc(Dados.arquivoNome)}</b> — ${Dados.arquivoOk ? '<span class="chip comum">gravando</span>' : '<span class="chip especial">pausado: clique em Religar</span>'}` : 'Nenhum arquivo ligado.'}
-        ${Dados.erroArquivo ? `<br><span class="alergia">Último erro: ${esc(Dados.erroArquivo)}</span>` : ''}</p>
-      <div class="barra"><button class="btn primario" id="aj-arq-novo">Criar arquivo de dados…</button>
-        <button class="btn" id="aj-arq-abrir">Abrir arquivo existente…</button>
-        ${Dados.arquivoNome && !Dados.arquivoOk ? '<button class="btn" id="aj-arq-religar">Religar</button>' : ''}
-        ${Dados.arquivoNome ? '<button class="btn perigo" id="aj-arq-tirar">Desligar arquivo</button>' : ''}</div>
-      <p class="dica">“Abrir arquivo existente” junta o conteúdo do arquivo com o deste navegador (o registro mais recente vence) e continua gravando nele. Por segurança, o navegador pede autorização de novo cada vez que a página é aberta: é só clicar no aviso do topo.</p>` : ''}</div>
+    <div class="cartao"><h3>Dados separados por tipo</h3>
+      <p class="dica">Cada tipo de dado tem a sua própria gravação, no navegador e nas pastas abaixo:</p>
+      <table class="tab-dados"><thead><tr><th>Tipo</th><th>Registros</th><th>Arquivo</th></tr></thead><tbody>
+        ${[['Pacientes', 'pacientes'], ['Unidade, profissional e impressão', 'config'], ['Receitas (histórico)', 'receitas'], ['Documentos (histórico)', 'documentos'], ['Modelos', 'modelos']]
+          .map(([r, c], i) => `<tr><td>${r}</td><td>${Dados.listar(c).length}</td><td><code>${Dados.ARQUIVOS[['pacientes', 'config', 'receitas', 'documentos', 'modelos'].indexOf(c)]}.json</code></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="cartao"><h3>Pasta de dados</h3>
+      <p class="dica">Tudo já fica salvo neste navegador, sozinho. Para ter também os dados em arquivos, escolha uma pasta: ela recebe <code>pacientes.json</code>, <code>unidade.json</code>, <code>receitas.json</code>, <code>documentos.json</code> e <code>modelos.json</code>, e a cada alteração só o arquivo daquele tipo é regravado.
+      ${Dados.temPastaAPI ? '' : '<br><b>Este navegador não permite gravar em pastas.</b> Use o Google Chrome ou o Microsoft Edge para isso, ou baixe cópias de segurança abaixo.'}</p>
+      ${Dados.temPastaAPI ? `<p>${Dados.pastaDadosNome ? `Pasta: <b>${esc(Dados.pastaDadosNome)}</b> — ${Dados.dadosOk ? '<span class="chip comum">gravando</span>' : '<span class="chip especial">pausado: clique em Liberar</span>'}` : 'Nenhuma pasta de dados escolhida.'}
+        ${Dados.erroDados ? `<br><span class="alergia">Último erro: ${esc(Dados.erroDados)}</span>` : ''}</p>
+      <div class="barra"><button class="btn primario" id="aj-dados-pasta">${Dados.pastaDadosNome ? 'Trocar pasta…' : 'Escolher pasta de dados…'}</button>
+        ${Dados.pastaDadosNome && !Dados.dadosOk ? '<button class="btn" id="aj-dados-liberar">Liberar</button>' : ''}
+        ${Dados.pastaDadosNome ? '<button class="btn perigo" id="aj-dados-tirar">Desligar</button>' : ''}</div>
+      <p class="dica">Se a pasta já tiver esses arquivos (de outro computador, por exemplo), eles são juntados com os deste navegador: o registro mais recente vence. Use uma pasta diferente da de backup.</p>` : ''}</div>
     <div class="cartao"><h3>Backup automático</h3>
-      ${Dados.temPastaAPI ? `<p class="dica">Escolha uma pasta (por exemplo, crie a pasta <b>backup</b> dentro da pasta do Prescrição Fácil ou num pendrive). Ela recebe uma cópia por dia, <code>prescricao-facil-AAAA-MM-DD.json</code>, atualizada a cada 10 minutos se algo mudou. As cópias com mais de ${30} dias são apagadas sozinhas.
+      ${Dados.temPastaAPI ? `<p class="dica">Escolha uma pasta (por exemplo, crie a pasta <b>backup</b> dentro da pasta do Prescrição Fácil ou num pendrive). Ela recebe uma subpasta por dia, <code>AAAA-MM-DD</code>, com os mesmos arquivos separados (<code>pacientes.json</code>, <code>unidade.json</code>…), atualizada a cada 10 minutos se algo mudou. As cópias com mais de 30 dias são apagadas sozinhas.
         Ao abrir a página e liberar a pasta, o <b>último backup é lido sozinho</b> e juntado com os dados do navegador: o registro mais novo vence e nada é apagado.</p>
       <p>${Dados.pastaNome ? `Pasta: <b>${esc(Dados.pastaNome)}</b> — ${Dados.pastaOk ? '<span class="chip comum">ligado</span>' : '<span class="chip especial">pausado: clique em Liberar</span>'}${Dados.ultimoBackup ? ` · último backup: ${esc(fmtDataHora(Dados.ultimoBackup))}` : ''}` : 'Nenhuma pasta escolhida.'}
         ${Dados.puxado ? `<br><span class="dica">Ao abrir: lido <code>${esc(Dados.puxado.arquivo)}</code> (${Dados.puxado.registros} registro(s) atualizado(s)).</span>` : ''}
@@ -626,8 +631,8 @@ function renderAjustes(m) {
     try { await f(); renderEstado(Dados.estado); renderTopo(); renderLista(); renderAjustes(m); }
     catch (e) { if (e.name !== 'AbortError') aviso('Não foi possível usar o arquivo: ' + e.message, 'erro'); }
   });
-  arq('#aj-arq-novo', Dados.criarArquivo); arq('#aj-arq-abrir', Dados.abrirArquivo);
-  arq('#aj-arq-religar', Dados.reconectar); arq('#aj-arq-tirar', Dados.desvincular);
+  arq('#aj-dados-pasta', async () => { const n = await Dados.escolherPastaDados(); aviso(n ? `Pasta de dados ligada; ${n} registro(s) trazidos dela.` : 'Pasta de dados ligada.', 'ok'); });
+  arq('#aj-dados-liberar', Dados.reconectar); arq('#aj-dados-tirar', Dados.desligarPastaDados);
   arq('#aj-bk-pasta', async () => { await Dados.escolherPasta(); avisoPuxado(); aviso('Backup automático ligado.', 'ok'); });
   arq('#aj-bk-liberar', async () => { await Dados.reconectar(); avisoPuxado(); });
   arq('#aj-bk-agora', async () => { await Dados.backupAgora(); aviso('Backup feito.', 'ok'); });

@@ -10,18 +10,30 @@ A pasta inteira pode ir para um pendrive ou para outro computador. Leve `index.h
 
 ## Onde ficam os dados (salvos sozinhos)
 
-1. **No navegador (IndexedDB):** sempre. Tudo é salvo cerca de 0,3 s depois de cada alteração: pacientes, receitas em andamento, histórico, modelos e ajustes. Se houver outras abas abertas, elas se atualizam na hora.
-2. **Num arquivo `.json` seu (Chrome/Edge):** em *Ajustes → Arquivo de dados → Criar arquivo de dados…*, escolha onde gravar, por exemplo num pendrive ou numa pasta de backup. A partir daí, o arquivo é regravado a cada alteração.
-   - Por segurança, o navegador pede permissão de novo sempre que a página é aberta. É só clicar no aviso amarelo do topo, **"Clique para religar o arquivo"**.
-   - *Abrir arquivo existente…* junta o conteúdo do arquivo com o do navegador (o registro mais recente vence). Serve para levar os dados a outro computador.
-3. **Backup automático numa pasta (Chrome/Edge):** em *Ajustes → Backup automático → Escolher pasta de backup…*, escolha uma pasta, por exemplo uma pasta `backup` dentro da pasta do programa ou num pendrive.
-   - A pasta recebe uma cópia por dia, `prescricao-facil-AAAA-MM-DD.json`, atualizada a cada 10 minutos quando algo muda.
-   - As cópias com mais de 30 dias são apagadas sozinhas. Os outros arquivos da pasta não são tocados.
-   - **Ao abrir a página e liberar a pasta, o último backup é lido sozinho** e juntado com o que está no navegador: o registro mais novo vence e nada é apagado. Assim, se o navegador perder os dados ou se a pasta vier de outro computador, tudo volta.
-   - Como no arquivo de dados, o navegador pede autorização a cada abertura: é um clique no aviso do topo, **"Clique para liberar o backup"**.
-4. **Cópia manual:** em *Ajustes → Cópia de segurança* há os botões para baixar e importar uma cópia `.json`. Funciona em qualquer navegador.
+Cada tipo de dado tem a sua própria persistência:
 
-> Atenção: se você limpar os dados de navegação, o que está no navegador se perde. Por isso vale ligar o arquivo `.json` ou baixar cópias com frequência. Os arquivos `.json` têm dados de pacientes: guarde-os com cuidado (LGPD).
+| Tipo | Arquivo |
+|---|---|
+| Pacientes (cadastro e receita/documento em andamento) | `pacientes.json` |
+| Unidade, profissional e ajustes de impressão | `unidade.json` |
+| Receitas impressas (histórico) | `receitas.json` |
+| Documentos impressos (histórico) | `documentos.json` |
+| Modelos de receita e de documento | `modelos.json` |
+
+Os dados ficam em até três lugares:
+
+1. **No navegador (IndexedDB):** sempre. Cada tipo tem o seu depósito, e só os registros alterados são gravados, cerca de 0,3 s depois da mudança. Se houver outras abas abertas, elas se atualizam na hora. Os dados da versão anterior, que ficavam todos juntos, são separados sozinhos na primeira abertura.
+2. **Numa pasta de dados (Chrome/Edge):** em *Ajustes → Pasta de dados*, escolha uma pasta. Ela recebe os cinco arquivos acima, e a cada alteração só o arquivo daquele tipo é regravado. Se a pasta já tiver esses arquivos (vindos de outro computador, por exemplo), eles são juntados com os do navegador, e o registro mais novo vence.
+3. **Numa pasta de backup automático (Chrome/Edge):** em *Ajustes → Backup automático*, escolha outra pasta, por exemplo `backup` dentro da pasta do programa ou num pendrive.
+   - A pasta recebe uma **subpasta por dia**, `AAAA-MM-DD/`, com os mesmos cinco arquivos. Ela é atualizada a cada 10 minutos quando algo muda.
+   - As subpastas com mais de 30 dias são apagadas sozinhas. Os outros arquivos da pasta não são tocados.
+   - **Ao abrir a página e liberar a pasta, o último backup é lido sozinho** e juntado com o navegador: o registro mais novo vence e nada é apagado. Os backups antigos de arquivo único (`prescricao-facil-AAAA-MM-DD.json`) também são lidos.
+
+Por segurança, o navegador pede autorização às pastas a cada abertura. É um clique no aviso do topo, **"Clique para liberar as pastas"**.
+
+4. **Cópia manual:** em *Ajustes → Cópia de segurança*, você baixa um `.json` com tudo. A importação aceita esse arquivo e também os arquivos separados (`pacientes.json`, `unidade.json`…). Funciona em qualquer navegador.
+
+> Atenção: se você limpar os dados de navegação, o que está no navegador se perde. Por isso vale ligar a pasta de dados ou o backup. Os arquivos `.json` têm dados de pacientes: guarde-os com cuidado (LGPD). Nenhum deles vai para o git (`.gitignore`).
 
 ## Receita
 

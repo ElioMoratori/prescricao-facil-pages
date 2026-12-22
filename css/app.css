@@ -140,6 +140,9 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--sus); marg
 .ajustes { max-width: 960px; }
 .logo-prev { display: flex; align-items: center; gap: 14px; }
 .logo-prev img { height: 44px; max-width: 140px; object-fit: contain; border: 1px solid var(--fio); border-radius: 6px; padding: 4px; background: #fff; }
+.tab-dados { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tab-dados th, .tab-dados td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--fio); }
+.tab-dados th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-3); }
 .amostra-fonte { border: 1px dashed var(--fio-forte); border-radius: 8px; padding: 12px 14px; background: #fff; }
 
 /* ── Diálogos ── */
