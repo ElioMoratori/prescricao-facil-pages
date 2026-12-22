@@ -68,7 +68,7 @@ Por segurança, o navegador pede autorização às pastas a cada abertura. É um
 - Cada item tem um tipo: **comum**, **controle especial** (Portaria SVS/MS 344/98, listas C1, C5 e adendos) ou **antimicrobiano** (RDC 471/2021).
 - A **caixa de seleção** de cada item escolhe o que vai na próxima impressão. A janela de impressão mostra a pré-visualização. Os itens impressos podem ser desmarcados sozinhos, e assim os outros ficam prontos para a próxima folha.
 - **Controle especial:** sempre em 2 vias, com identificação do emitente, endereço do paciente, quantidade por extenso e os quadros do comprador e do fornecedor. O limite de itens por receita pode ser ajustado.
-- **Antimicrobiano:** 2 vias, com idade e sexo do paciente e o aviso de validade de 10 dias.
+- **Antimicrobiano:** 2 vias, com idade e sexo do paciente e o aviso de validade de 10 dias. O número máximo de itens por receita de antimicrobiano tem ajuste próprio, separado do da receita comum.
 - As listas A e B (notificação de receita) usam talão oficial. Este sistema **não** as imprime.
 
 ## Formatos de impressão (`css/impressao.css`)

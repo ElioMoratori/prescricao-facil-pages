@@ -568,8 +568,11 @@ function renderAjustes(m) {
       <label>Receita comum<select data-cfg="imp.viasComum"><option value="2" ${im.viasComum == 2 ? 'selected' : ''}>2 vias (paciente + unidade)</option><option value="1" ${im.viasComum == 1 ? 'selected' : ''}>1 via</option></select></label>
       <label>Formato da receita<select data-cfg="imp.formatoRx">${fmtOpts(im.formatoRx)}</select></label>
       <label>Formato dos documentos<select data-cfg="imp.formatoDoc"><option value="a4" ${im.formatoDoc === 'a4' ? 'selected' : ''}>A4 retrato</option><option value="a5" ${im.formatoDoc === 'a5' ? 'selected' : ''}>A5 retrato</option></select></label>
-      <label>Máx. de itens por receita comum/antimicrobiano<input type="number" data-cfg="imp.maxComum" min="1" max="15" value="${im.maxComum}"></label>
-      <label>Máx. de itens por receita de controle especial<input type="number" data-cfg="imp.maxEspecial" min="1" max="10" value="${im.maxEspecial}"></label>
+      <fieldset class="col4 imp-fs" style="grid-template-columns:repeat(3,1fr)"><legend>Máximo de itens por receita</legend>
+        <label>Receita comum<input type="number" data-cfg="imp.maxComum" min="1" max="15" value="${im.maxComum}"></label>
+        <label>Antimicrobiano<input type="number" data-cfg="imp.maxAntimicrobiano" min="1" max="15" value="${im.maxAntimicrobiano}"></label>
+        <label>Controle especial<input type="number" data-cfg="imp.maxEspecial" min="1" max="10" value="${im.maxEspecial}"></label>
+      </fieldset>
       <div class="col4 amostra-fonte" id="amostra" style="font-family:${esc(fonteCSS(im.fonte))};font-size:${im.tamanho}pt">
         <b>Amoxicilina 500 mg</b> ........ 21 (vinte e uma) cápsulas — Tomar 1 cápsula de 8 em 8 horas por 7 dias. 0123456789</div>
       <label class="chk col2"><input type="checkbox" data-cfg="imp.logo" ${im.logo ? 'checked' : ''}> Logotipo no cabeçalho</label>
@@ -579,7 +582,7 @@ function renderAjustes(m) {
         <button class="btn" id="aj-logo-padrao" ${im.logoImg ? '' : 'disabled'}>Voltar ao logo do SUS</button>
         <span class="dica">O logo padrão é <code>img/logo-sus.webp</code> — pode substituir o arquivo.</span></div>
     </div>
-    <p class="dica">O limite de itens por receita de controle especial varia conforme a lista do medicamento e a orientação da vigilância sanitária local — ajuste aqui se precisar.</p>
+    <p class="dica">Quando há mais itens que o máximo, o restante vai para outra receita (com as suas 2 vias, no caso de antimicrobiano e controle especial). O limite do controle especial varia conforme a lista do medicamento e a orientação da vigilância sanitária local — ajuste se precisar.</p>
     <div class="barra"><button class="btn" id="aj-teste">Imprimir página de teste…</button></div></div>
     <div class="cartao"><h3>Dados separados por tipo</h3>
       <p class="dica">Cada tipo de dado tem a sua própria gravação, no navegador e nas pastas abaixo:</p>
